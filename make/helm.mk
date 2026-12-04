@@ -12,7 +12,12 @@ helm-build: kustomize operator-sdk yq manifests ## Build the helm chart from kus
 	# Replace the controller image
 	cd config/manager && $(KUSTOMIZE) edit set image controller=$(IMG)
 	# Build the helm chart templates from kustomize manifests
-	$(KUSTOMIZE) build config/helm > $(CHART_DIRECTORY)/templates/manifests.yaml
+	# Template the controller manager resources, defaults taken from config/manager
+	$(KUSTOMIZE) build config/helm \
+		| sed 's/resources: HELM_CONTROLLER_MANAGER_RESOURCES/resources: {{- toYaml .Values.controllerManager.resources | nindent 10 }}/' \
+		> $(CHART_DIRECTORY)/templates/manifests.yaml
+	R="$$($(YQ) eval 'select(.kind == "Deployment") | .spec.template.spec.containers[0].resources' config/manager/manager.yaml)" \
+		$(YQ) eval '.controllerManager.resources = env(R)' -i $(CHART_DIRECTORY)/values.yaml
 	V="$(VERSION)" $(YQ) eval '.version = strenv(V)' -i $(CHART_DIRECTORY)/Chart.yaml
 	V="$(VERSION)" $(YQ) eval '.appVersion = strenv(V)' -i $(CHART_DIRECTORY)/Chart.yaml
 
