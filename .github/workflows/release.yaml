@@ -23,6 +23,8 @@ jobs:
   build:
     name: Release operator
     runs-on: ubuntu-latest
+    env:
+      GOTOOLCHAIN: go1.27.4
     steps:
       - name: Install gettext-base
         run: |

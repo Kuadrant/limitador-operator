@@ -116,6 +116,8 @@ jobs:
           go-version-file: go.mod
         id: go
       - name: Run make bundle
+        env:
+          GOTOOLCHAIN: go1.27.4+auto
         id: make-bundle
         run: |
           make bundle \
@@ -168,6 +170,8 @@ jobs:
           go-version-file: go.mod
         id: go
       - name: Generate Catalog Content
+        env:
+          GOTOOLCHAIN: go1.27.4+auto
         run: |
           make catalog \
             BUNDLE_IMG=${{ env.IMG_REGISTRY_HOST }}/${{ env.IMG_REGISTRY_ORG }}/${{ env.OPERATOR_NAME }}-bundle:${{ inputs.operatorTag }} \
